@@ -15,8 +15,12 @@ MATERIALS = {
     "rubber": ["rubber", "a black rubber surface"],
 }
 
-model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
-processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+MODEL_NAME = "openai/clip-vit-base-patch32"
+
+model = CLIPModel.from_pretrained(MODEL_NAME)
+processor = CLIPProcessor.from_pretrained(MODEL_NAME)
+model.eval()
+
 
 def _text_features():
     feats = []
@@ -31,10 +35,13 @@ def _text_features():
         feats.append(f / f.norm())
     return torch.stack(feats)
 
+
 TEXT = _text_features()
 LABELS = list(MATERIALS.keys())
 
+
 def classify(image):
+    """Accepts a file path (str) or a PIL image (e.g. from a live camera)."""
     if isinstance(image, str):
         image = Image.open(image)
     image = image.convert("RGB")
@@ -46,7 +53,9 @@ def classify(image):
     probs = (100 * img @ TEXT.T).softmax(dim=-1)[0]
     return sorted(zip(LABELS, probs.tolist()), key=lambda x: -x[1])
 
+
 if __name__ == "__main__":
     import sys
+
     for name, p in classify(sys.argv[1])[:3]:
         print(f"{name}: {p:.1%}")
