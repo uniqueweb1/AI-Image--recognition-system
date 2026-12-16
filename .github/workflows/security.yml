@@ -28,7 +28,7 @@ jobs:
           pip install pre-commit
           SKIP=gitleaks pre-commit run --all-files
 
-      - name: Python dependency audit (warning only: pip-audit cannot filter by severity)
+      - name: "Python dependency audit (warning only: pip-audit cannot filter by severity)"
         continue-on-error: true
         run: |
           pip install pip-audit
